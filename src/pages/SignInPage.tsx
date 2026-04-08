@@ -4,6 +4,7 @@ import { Title } from '@mantine/core';
 import { Logo, SignInForm } from '@medplum/react';
 import type { JSX } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
+import { MEDPLUM_PROJECT_ID } from '../config/constants';
 
 export function SignInPage(): JSX.Element {
   const navigate = useNavigate();
@@ -13,7 +14,7 @@ export function SignInPage(): JSX.Element {
       // Configure according to your settings
       googleClientId="921088377005-3j1sa10vr6hj86jgmdfh2l53v3mp7lfi.apps.googleusercontent.com"
       onSuccess={() => navigate('/')?.catch(console.error)}
-      projectId={searchParams.get('project') || undefined}
+      projectId={MEDPLUM_PROJECT_ID}
       login={searchParams.get('login') || undefined}
     >
       <Logo size={32} />

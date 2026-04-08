@@ -78,7 +78,7 @@ export function SchedulePage(): JSX.Element | null {
   // Find slots visible in the current range
   useEffect(() => {
     if (!schedule || !range) {
-      return () => {};
+      return () => { };
     }
     let active = true;
 
@@ -102,7 +102,7 @@ export function SchedulePage(): JSX.Element | null {
   useEffect(() => {
     const actorRef = schedule?.actor?.[0]?.reference;
     if (!actorRef || !range) {
-      return () => {};
+      return () => { };
     }
     let active = true;
 

@@ -4,7 +4,6 @@ import { Button, Group, SegmentedControl, Title } from '@mantine/core';
 import type { Appointment, Slot } from '@medplum/fhirtypes';
 import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
 import dayjs from 'dayjs';
-import timezone from 'dayjs/plugin/timezone';
 import utc from 'dayjs/plugin/utc';
 import type { JSX } from 'react';
 import { useCallback, useEffect, useState } from 'react';
@@ -14,9 +13,9 @@ import 'react-big-calendar/lib/css/react-big-calendar.css';
 import type { Range } from '../types/scheduling';
 import { SchedulingTransientIdentifier } from '../utils/scheduling';
 
+// Extend dayjs with UTC plugin at module level
 dayjs.extend(utc);
-dayjs.extend(timezone);
-dayjs.tz.setDefault(dayjs.tz.guess());
+
 
 type AppointmentEvent = Event & { type: 'appointment'; appointment: Appointment; start: Date; end: Date };
 type SlotEvent = Event & { type: 'slot'; slot: Slot; status: string; start: Date; end: Date };
@@ -83,8 +82,8 @@ function appointmentsToEvents(appointments: Appointment[]): AppointmentEvent[] {
         type: 'appointment',
         appointment,
         title: `${name} ${status}`,
-        start: new Date(appointment.start as string),
-        end: new Date(appointment.end as string),
+        start: new Date(appointment.start.replace(/Z|[+-]\d{2}:\d{2}$/, '')),
+        end: new Date(appointment.end.replace(/Z|[+-]\d{2}:\d{2}$/, '')),
         resource: appointment,
       };
     });
@@ -97,8 +96,9 @@ function slotsToEvents(slots: Slot[]): SlotEvent[] {
     slot,
     status: slot.status,
     resource: slot,
-    start: new Date(slot.start),
-    end: new Date(slot.end),
+    // Strip timezone info to prevent conversion - display exact time from resource
+    start: new Date((slot.start as string).replace(/Z|[+-]\d{2}:\d{2}$/, '')),
+    end: new Date((slot.end as string).replace(/Z|[+-]\d{2}:\d{2}$/, '')),
     title: slot.status === 'free' ? 'Available' : 'Blocked',
   }));
 }
